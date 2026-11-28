@@ -6,10 +6,10 @@
 ## 1. Introduction
 
 ### Dataset & Research Question
-This project explores Spotify track metadata and audio features from `music_tracks.csv`, which contains five tracks across different musical genres. The central question driving this investigation is: **Do tracks that are more danceable tend to be more popular, and how well do audio and metadata features predict a track's popularity?**[cite: 5, 11]
+This project explores Spotify track metadata and audio features from `music_tracks.csv`, which contains five tracks across different musical genres. The central question driving this investigation is: **Do tracks that are more danceable tend to be more popular, and how well do audio and metadata features predict a track's popularity?**
 
 ### Why This Matters
-Understanding what makes a song resonate on streaming platforms is valuable for independent artists, music producers, and recommendation engineers alike[cite: 11]. By identifying which audio characteristics correlate with higher popularity, we can better separate musical qualities from algorithmic momentum[cite: 5, 11].
+Understanding what makes a song resonate on streaming platforms is valuable for independent artists, music producers, and recommendation engineers alike. By identifying which audio characteristics correlate with higher popularity, we can better separate musical qualities from algorithmic momentum.
 
 ### Relevant Columns
 Below are the columns in `music_tracks.csv` relevant to our exploratory analysis, hypothesis testing, and predictive modeling:
@@ -30,4 +30,4 @@ Below are the columns in `music_tracks.csv` relevant to our exploratory analysis
 | `tempo` | Estimated beats per minute (BPM) |
 | `acousticness` | Confidence that the track is acoustic rather than electronically produced (0–1) |
 | `time_signature` | Estimated number of beats per measure (typically 3 or 4) |
-| `track_genre` | Genre of the track, as labeled by Spotify[cite: 2, 3, 11] |
+| `track_genre` | Genre of the track, as labeled by Spotify |
