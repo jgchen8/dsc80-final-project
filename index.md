@@ -55,14 +55,22 @@ To prepare the dataset for reliable analysis and modeling, I performed the follo
 
 ### Univariate Analysis
 
-<iframe src="assets/univariate_danceability.html" width="100%" height="500" frameborder="0"></iframe>
-
+<iframe
+  src="assets/univariate_danceability.html"
+  width="800"
+  height="600"
+  frameborder="0"></iframe>
+  
 **Distribution of Track Danceability:** The distribution is roughly bell-shaped and centered around a mean of `0.5`. Most songs fall between `0.4` and `0.75`, with fewer tracks at the extremes below `0.2` or above `0.9`.
 
 ### Bivariate Analysis
 
-<iframe src="assets/danceability_vs_popularity.html" width="100%" height="500" frameborder="0"></iframe>
-
+<iframe
+  src="assets/danceability_vs_popularity.html"
+  width="800"
+  height="600"
+  frameborder="0"></iframe>
+  
 **Danceability vs. Popularity Across Selected Genres:** Across all five genres, tracks with higher danceability tend to have higher popularity scores. Many of the `hip-hop` and `electronic` tracks are clustered in the upper-right region (`danceability > 0.6`, `popularity > 50`) while lower-danceability `classical` and `death-metal` tracks sit lower on the popularity scale.
 
 #### Interesting Aggregate: Audio & Popularity Summary by Genre
