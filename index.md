@@ -3,16 +3,16 @@
 
 ---
 
-## 1. Introduction
+## Introduction
 
-### Dataset & Research Question
-This project explores Spotify track metadata and audio features from `music_tracks.csv`, which contains five tracks across different musical genres. The central question driving this investigation is: **Do tracks that are more danceable tend to be more popular, and how well do audio and metadata features predict a track's popularity?**
+### Overview & Research Question
+Every day, tens of thousands of new songs are uploaded to Spotify. Before a song gets any streams, Spotify already knows its basic release details and audio traits (like tempo, loudness, and danceability). The central question that this project focuses on is: **Do tracks that are more danceable tend to be more popular, and how well do audio and metadata features predict a track's popularity?**
 
 ### Why This Matters
-Understanding what makes a song resonate on streaming platforms is valuable for independent artists, music producers, and recommendation engineers alike. By identifying which audio characteristics correlate with higher popularity, we can better separate musical qualities from algorithmic momentum.
+Understanding what makes a song perform well is useful for both music creators and listeners. For artists, seeing which sound traits (like energy or danceability) and release details (like genre or release year) connect to higher popularity helps them understand how new songs perform without relying on how famous the artist already is. For listeners, comparing different styles of music shows how Spotify's popularity score changes across different kinds of fans and listening habits.
 
-### Relevant Columns
-Below are the columns in `music_tracks.csv` relevant to our exploratory analysis, hypothesis testing, and predictive modeling:
+### Dataset & Relevant Columns
+To answer this question, I combined two Spotify datasets (music_tracks.csv and artists.csv) by matching each song's main artist to their artist profile. I focused on five distinct genres: classical, hip-hop, death-metal, country, and electronic. This resulted in a cleaned dataset of 4,922 songs (rows) and 29 columns. Listed below are the columns I used in my analysis and prediction models:
 
 | Column | Description |
 | :--- | :--- |
@@ -31,3 +31,48 @@ Below are the columns in `music_tracks.csv` relevant to our exploratory analysis
 | `acousticness` | Confidence that the track is acoustic rather than electronically produced (0–1) |
 | `time_signature` | Estimated number of beats per measure (typically 3 or 4) |
 | `track_genre` | Genre of the track, as labeled by Spotify |
+
+## Data Cleaning and Exploratory Data Analysis
+
+### Data Cleaning Steps & Data Generating Process
+To prepare the dataset for reliable analysis and modeling, I performed the following cleaning steps:
+
+* **Selecting Five Distinct Genres (`classical`, `hip-hop`, `death-metal`, `country`, `electronic`):** Rather than comparing overlapping subgenres (like `edm` vs. `house`), I kept five very different music styles which highlights clear acoustic differences across genres.
+* **Removing Duplicate Tracks & Missing Values:** Since Spotify's catalog often indexes the same recording across multiple albums, I deduplicated rows by `track_id` and dropped tracks missing a `track_name` or `popularity` score so each song is only counted once.
+* **Replacing Sentinel Values with `NaN`:** Spotify's audio analyzer outputs `-1` for `key` and `0` for `tempo` when it can't detect a clear musical pitch or steady beat. Leaving `0` as a real tempo would falsely skew average BPM downward, so I converted `tempo` entries to `NaN`.
+* **Standardizing Dates & Durations:** Because older catalog releases sometimes only record a release year (`YYYY`) while newer tracks record an exact day (`YYYY-MM-DD`), I parsed mixed `release_date` strings into uniform dates and extracted `release_year`. I also converted `duration_ms` into `duration_min` so it would be easier to read.
+* **Merging `music_tracks.csv` with `artists.csv`:** Tracks with featured artists list multiple names separated by semicolons. To prevent duplicating track rows during the merge, I extracted each track's **primary (first-listed) artist** (`primary_artist`), deduplicated `artists.csv` by keeping the artist profile with the highest `followers` count, and performed a **left join**. Keeping all `4,922` tracks—even the `83` tracks whose primary artist was absent from `artists.csv` avoids selection bias against lesser-known artists and allowed me to be able to test missingness patterns in Step 3.
+
+#### Preview of Cleaned DataFrame 
+
+| | `track_id` | `track_name` | `primary_artist` | `track_genre` | `popularity` | `danceability` | `energy` | `duration_min` | `explicit` | `release_year` | `followers` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **0** | `7wrYBASu0OoxoDErd4Edxd` | Zara Zara | Bombay Jayashri | classical | 58 | 0.643 | 0.268 | 4.971100 | False | 2001 | 124188.0 |
+| **1** | `72HdutllHBZJ7WT1xVAAZT` | Kajra Re | Shankar | classical | 59 | 0.484 | 0.898 | 8.043100 | False | 2005 | 11604.0 |
+| **2** | `7JGgKHHDgJCJkQCQxyHHdl` | Zara Zara - Lofi | Bombay Jayashri | classical | 54 | 0.608 | 0.638 | 3.657283 | False | 1984 | 124188.0 |
+| **3** | `3YRj4jmwois2ctPnhwSwFo` | Vaseegara | Bombay Jayashri | classical | 68 | 0.695 | 0.293 | 4.985767 | False | 1972 | 124188.0 |
+| **4** | `3tp3ij9dtY3CacQgd1OvRf` | Zara Zara - LoFi Chill | Bombay Jayashri | classical | 59 | 0.583 | 0.308 | 6.461933 | False | 1987 | 124188.0 |
+
+### Univariate Analysis
+
+<iframe src="assets/univariate_danceability.html" width="100%" height="500" frameborder="0"></iframe>
+
+**Distribution of Track Danceability:** The distribution is roughly bell-shaped and centered around a mean of `0.5`. Most songs fall between `0.4` and `0.75`, with fewer tracks at the extremes below `0.2` or above `0.9`.
+
+### Bivariate Analysis
+
+<iframe src="assets/danceability_vs_popularity.html" width="100%" height="500" frameborder="0"></iframe>
+
+**Danceability vs. Popularity Across Selected Genres:** Across all five genres, tracks with higher danceability tend to have higher popularity scores. Many of the `hip-hop` and `electronic` tracks are clustered in the upper-right region (`danceability > 0.6`, `popularity > 50`) while lower-danceability `classical` and `death-metal` tracks sit lower on the popularity scale.
+
+#### Interesting Aggregate: Audio & Popularity Summary by Genre
+
+| `track_genre` | `track_count` | `mean_popularity` | `median_popularity` | `mean_danceability` | `mean_energy` | `mean_acousticness` | `pct_explicit` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **electronic** | 1,000 | 44.32 | 48.0 | 0.65 | 0.69 | 0.18 | 12.00% |
+| **hip-hop** | 990 | 38.05 | 58.0 | 0.74 | 0.68 | 0.20 | 31.72% |
+| **death-metal** | 999 | 32.18 | 25.0 | 0.37 | 0.93 | 0.01 | 25.13% |
+| **country** | 1,000 | 17.03 | 0.0 | 0.56 | 0.60 | 0.32 | 3.00% |
+| **classical** | 933 | 13.52 | 3.0 | 0.38 | 0.20 | 0.92 | 0.00% |
+
+**Significance of Grouped Table:** Grouping the dataset by `track_genre` shows that the five genres have completely different audio profiles and popularity patterns, which justifies why `track_genre` is a strong predictor for the models.
