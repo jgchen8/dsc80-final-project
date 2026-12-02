@@ -1,5 +1,5 @@
 # Predicting Spotify Track Popularity from Audio Features 
-*Exploratory Data Analysis, Hypothesis Testing, and Regression Modeling*
+*Investigated by Jocelyn Cheng*
 
 ---
 
