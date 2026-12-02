@@ -131,3 +131,19 @@ To directly test the first part of my research question—whether more danceable
 * **p-value:** `0.000`
 
 Because the p-value (`0.000`) is well below our significance level of α = 0.05, we **reject the null hypothesis**. The data provides strong statistical evidence that higher `danceability` is positively associated with higher `popularity` on Spotify.
+
+## Framing a Prediction Problem
+
+### Problem Type & Response Variable
+* **Prediction Problem Type:** **Regression** 
+* **Response Variable (`popularity`):** I am predicting each track's Spotify **`popularity`** score (`0–100`). I chose `popularity` because it directly answers the second half of my research question—how well a song's audio and metadata features predict its popularity—while preserving Spotify's `0–100` scale rather than losing information by turning it into only two categories of "popular vs. unpopular".
+
+### Evaluation Metric
+* **Primary Metric — Root Mean Squared Error (RMSE):** I evaluate all models using **RMSE** (alongside **R²** for interpretability).
+* **Why RMSE over other metrics:**
+  * Because `popularity` is measured in points from `0` to `100`, RMSE is expressed in those exact same popularity points, making errors easier to interpret.
+  * Compared to **Mean Absolute Error (MAE)**, RMSE penalizes large prediction misses more heavily—which is desirable here since predicting a viral hit (`popularity = 85`) as completely obscure (`popularity = 10`) is a much worse mistake than being off by a few points.
+
+### Features Available at the "Time of Prediction"
+To prevent data leakage, I simulate predicting a song's popularity **at the moment it is uploaded to Spotify, before it accumulates any streams**:
+* **Included Features (Known at Upload):** Intrinsic audio features computed immediately by Spotify's audio analyzer (`danceability`, `energy`, `loudness`, `valence`, `tempo`, `acousticness`, `instrumentalness`, `liveness`, `speechiness`, `key`, `mode`, `time_signature`, `duration_min`) and basic release metadata (`track_genre`, `explicit`, `release_year`).
