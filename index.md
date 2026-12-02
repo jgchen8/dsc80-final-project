@@ -84,3 +84,34 @@ To prepare the dataset for reliable analysis and modeling, I performed the follo
 | **classical** | 933 | 13.52 | 3.0 | 0.38 | 0.20 | 0.92 | 0.00% |
 
 **Significance of Grouped Table:** Grouping the dataset by `track_genre` shows that the five genres have completely different audio profiles and popularity patterns, which justifies why `track_genre` is a strong predictor for the models.
+
+## Assessment of Missingness
+
+### NMAR Analysis
+I believe that **`followers`** (and **`artist_popularity`**) from the joined artist metadata is **NMAR** (Not Missing At Random). In the dataset, `83` tracks (`1.69%`) are missing artist follower counts because their primary artist was not present in `artists.csv`. Since `artists.csv` only indexes artists above a minimum visibility threshold on Spotify, an artist's follower count is missing *specifically because their true follower count is very low*. So the missingness of `followers` depends directly on the unobserved value of `followers` itself, making it **NMAR**.
+
+To explain this missingness and make it **MAR** (Missing At Random), I could collect additional data like the independent distributor/label status or the total monthly listeners from the Spotify Web API, which would capture smaller and newer artists missing from the static CSV snapshot.
+
+### Missingness Permutation Tests
+Across the dataset, four columns contain missing values: `tempo` (`964` missing, or `19.59%`) and the three joined artist columns—`followers`, `artist_popularity`, and `artist_genres` (`83` missing each, or `1.69%`). To test whether missingness depends on other observed variables, I ran permutation tests (`1,000` repetitions each at the $\alpha = 0.05$ significance level) comparing missing vs. non-missing rows against both `popularity` (using absolute difference in mean popularity) and `track_genre` (using Total Variation Distance, or TVD):
+
+| Missing Column | Missing Count | Diff in Mean Popularity | $p$-val (vs. `popularity`) | TVD (vs. `track_genre`) | $p$-val (vs. `track_genre`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`tempo`** | 964 | 4.7738 | 0.000 | 0.2018 | 0.000 |
+| **`followers`** | 83 | 1.2781 | 0.665 | 0.1749 | 0.011 |
+| **`artist_popularity`** | 83 | 1.2781 | 0.665 | 0.1749 | 0.011 |
+| **`artist_genres`** | 83 | 1.2781 | 0.665 | 0.1749 | 0.011 |
+
+* **Missingness of `followers` (Artist Metadata):**
+  * **Against `popularity`:** The observed difference in mean popularity between tracks with and without artist follower data is `1.2781`, with a **$p$-value of `0.665`** ($p > 0.05$). We fail to reject the null hypothesis so missingness of `followers` does not significantly depend on track `popularity`.
+  * **Against `track_genre`:** The observed TVD is `0.1749`, with a **$p$-value of `0.011`** ($p < 0.05$). We reject the null hypothesis so missingness of `followers` is **MAR** with respect to `track_genre`, occurring at different rates across genres.
+* **Missingness of `tempo`:**
+  * Both tests result in **$p$-values of `0.000`** (`Diff in Mean Popularity = 4.7738`, `TVD = 0.2018`), meaning `tempo` missingness depends strongly on both `track_genre` and `popularity`.
+
+<iframe
+  src="assets/missing_followers_by_genre.html"
+  width="800"
+  height="600"
+  frameborder="0"></iframe>
+
+**Percentage of Tracks Missing `followers` by Genre:** Breaking down `followers` missingness by genre shows why the genre permutation test is significant ($p = 0.011$): `electronic` tracks have the highest rate of missing artist profiles (`3.0%`), followed by `country` (`~1.8%`) and `death-metal` (`~1.6%`), whereas `hip-hop` (`~1.1%`) and `classical` (`~0.9%`) rarely lack primary artist records.
