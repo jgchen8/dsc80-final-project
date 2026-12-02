@@ -1,5 +1,5 @@
 # Predicting Spotify Track Popularity from Audio Features 
-*Investigated by Jocelyn Cheng*
+*Investigated by Jocelyn Chen*
 
 ---
 
