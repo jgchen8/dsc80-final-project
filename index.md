@@ -93,9 +93,9 @@ I believe that **`followers`** (and **`artist_popularity`**) from the joined art
 To explain this missingness and make it **MAR** (Missing At Random), I could collect additional data like the independent distributor/label status or the total monthly listeners from the Spotify Web API, which would capture smaller and newer artists missing from the static CSV snapshot.
 
 ### Missingness Permutation Tests
-Across the dataset, four columns contain missing values: `tempo` (`964` missing, or `19.59%`) and the three joined artist columns—`followers`, `artist_popularity`, and `artist_genres` (`83` missing each, or `1.69%`). To test whether missingness depends on other observed variables, I ran permutation tests (`1,000` repetitions each at the $\alpha = 0.05$ significance level) comparing missing vs. non-missing rows against both `popularity` (using absolute difference in mean popularity) and `track_genre` (using Total Variation Distance, or TVD):
+Across the dataset, four columns contain missing values: `tempo` (`964` missing, or `19.59%`) and the three joined artist columns—`followers`, `artist_popularity`, and `artist_genres` (`83` missing each, or `1.69%`). To test whether missingness depends on other observed variables, I ran permutation tests (`1,000` repetitions each at the α = 0.05 significance level) comparing missing vs. non-missing rows against both `popularity` (using absolute difference in mean popularity) and `track_genre` (using Total Variation Distance, or TVD):
 
-| Missing Column | Missing Count | Diff in Mean Popularity | $p$-val (vs. `popularity`) | TVD (vs. `track_genre`) | $p$-val (vs. `track_genre`) |
+| Missing Column | Missing Count | Diff in Mean Popularity | p-val (vs. `popularity`) | TVD (vs. `track_genre`) | p-val (vs. `track_genre`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`tempo`** | 964 | 4.7738 | 0.000 | 0.2018 | 0.000 |
 | **`followers`** | 83 | 1.2781 | 0.665 | 0.1749 | 0.011 |
@@ -103,10 +103,10 @@ Across the dataset, four columns contain missing values: `tempo` (`964` missing,
 | **`artist_genres`** | 83 | 1.2781 | 0.665 | 0.1749 | 0.011 |
 
 * **Missingness of `followers` (Artist Metadata):**
-  * **Against `popularity`:** The observed difference in mean popularity between tracks with and without artist follower data is `1.2781`, with a **$p$-value of `0.665`** ($p > 0.05$). We fail to reject the null hypothesis so missingness of `followers` does not significantly depend on track `popularity`.
-  * **Against `track_genre`:** The observed TVD is `0.1749`, with a **$p$-value of `0.011`** ($p < 0.05$). We reject the null hypothesis so missingness of `followers` is **MAR** with respect to `track_genre`, occurring at different rates across genres.
+  * **Against `popularity`:** The observed difference in mean popularity between tracks with and without artist follower data is `1.2781`, with a **p-value of `0.665`** (p > 0.05). We fail to reject the null hypothesis so missingness of `followers` does not significantly depend on track `popularity`.
+  * **Against `track_genre`:** The observed TVD is `0.1749`, with a **p-value of `0.011`** (p < 0.05). We reject the null hypothesis so missingness of `followers` is **MAR** with respect to `track_genre`, occurring at different rates across genres.
 * **Missingness of `tempo`:**
-  * Both tests result in **$p$-values of `0.000`** (`Diff in Mean Popularity = 4.7738`, `TVD = 0.2018`), meaning `tempo` missingness depends strongly on both `track_genre` and `popularity`.
+  * Both tests result in **p-values of `0.000`** (`Diff in Mean Popularity = 4.7738`, `TVD = 0.2018`), meaning `tempo` missingness depends strongly on both `track_genre` and `popularity`.
 
 <iframe
   src="assets/missing_followers_by_genre.html"
@@ -114,4 +114,20 @@ Across the dataset, four columns contain missing values: `tempo` (`964` missing,
   height="600"
   frameborder="0"></iframe>
 
-**Percentage of Tracks Missing `followers` by Genre:** Breaking down `followers` missingness by genre shows why the genre permutation test is significant ($p = 0.011$): `electronic` tracks have the highest rate of missing artist profiles (`3.0%`), followed by `country` (`~1.8%`) and `death-metal` (`~1.6%`), whereas `hip-hop` (`~1.1%`) and `classical` (`~0.9%`) rarely lack primary artist records.
+**Percentage of Tracks Missing `followers` by Genre:** Breaking down `followers` missingness by genre shows why the genre permutation test is significant (p = 0.011): `electronic` tracks have the highest rate of missing artist profiles (`3.0%`), followed by `country` (`~1.8%`) and `death-metal` (`~1.6%`), whereas `hip-hop` (`~1.1%`) and `classical` (`~0.9%`) rarely lack primary artist records.
+
+## Hypothesis Testing
+
+To directly test the first part of my research question—whether more danceable songs tend to be more popular—I conducted a permutation test comparing **`danceability`** and **`popularity`** across all `4,922` tracks.
+
+### Hypotheses, Test Statistic & Significance Level
+* **Null Hypothesis (*H*₀):** There is no linear relationship between a track's `danceability` and its `popularity` score in the population.
+* **Alternative Hypothesis (*H*₁):** More danceable tracks tend to have higher `popularity` scores.
+* **Test Statistic:** **Pearson correlation coefficient (r)** between `danceability` and `popularity`. Because both variables are numeric and my alternative hypothesis specifically asks whether popularity increases with danceability, a one-sided test using r directly captures the strength and direction of that trend.
+* **Significance Level:** **α = 0.05**
+
+### Results & Conclusion
+* **Observed Pearson Correlation (r):** `0.1989`
+* **p-value:** `0.000`
+
+Because the p-value (`0.000`) is well below our significance level of α = 0.05, we **reject the null hypothesis**. The data provides strong statistical evidence that higher `danceability` is positively associated with higher `popularity` on Spotify.
