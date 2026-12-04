@@ -87,7 +87,7 @@ To prepare the dataset for reliable analysis and modeling, I performed the follo
 ## Assessment of Missingness
 
 ### NMAR Analysis
-I believe that **`followers`** (and **`artist_popularity`**) from the joined artist metadata is **NMAR**. In the dataset, `83` tracks (`1.69%`) are missing artist follower counts because their primary artist was not present in `artists.csv`. Since `artists.csv` only indexes artists above a minimum visibility threshold on Spotify, an artist's follower count is missing *specifically because their true follower count is very low*. So the missingness of `followers` depends directly on the unobserved value of `followers` itself, making it **NMAR**.
+I believe that **`followers`** (and **`artist_popularity`**) from the joined artist metadata is **NMAR**. In the dataset, `83` tracks (`1.69%`) are missing artist follower counts because their primary artist was not present in `artists.csv`. Since `artists.csv` only indexes artists above a minimum visibility threshold on Spotify, an artist's follower count is missing specifically because their true follower count is very low. So the missingness of `followers` depends directly on the unobserved value of `followers` itself, making it **NMAR**.
 
 To explain this missingness and make it **MAR**, I could collect additional data like the independent distributor/label status or the total monthly listeners from the Spotify Web API, which would capture smaller and newer artists missing from the static CSV snapshot.
 
@@ -101,11 +101,11 @@ Across the dataset, four columns contain missing values: `tempo` (`964` missing)
 | **`artist_popularity`** | 83 | 1.2781 | 0.665 | 0.1749 | 0.011 |
 | **`artist_genres`** | 83 | 1.2781 | 0.665 | 0.1749 | 0.011 |
 
-* **Missingness of `followers` (Artist Metadata):**
-  * **Against `popularity`:** The observed difference in mean popularity between tracks with and without artist follower data is `1.2781`, with a **p-value of `0.665`** (p > 0.05). We fail to reject the null hypothesis so missingness of `followers` does not significantly depend on track `popularity`.
-  * **Against `track_genre`:** The observed TVD is `0.1749`, with a **p-value of `0.011`** (p < 0.05). We reject the null hypothesis so missingness of `followers` is **MAR** with respect to `track_genre`, occurring at different rates across genres.
-* **Missingness of `tempo`:**
-  * Both tests result in **p-values of `0.000`** (`Diff in Mean Popularity = 4.7738`, `TVD = 0.2018`), meaning `tempo` missingness depends strongly on both `track_genre` and `popularity`.
+**Missingness of `followers` (Artist Metadata):**
+* **Against `popularity`:** The observed difference in mean popularity between tracks with and without artist follower data is `1.2781`, with a **p-value of `0.665`** (p > 0.05). We fail to reject the null hypothesis so missingness of `followers` does not significantly depend on track `popularity`.
+* **Against `track_genre`:** The observed TVD is `0.1749`, with a **p-value of `0.011`** (p < 0.05). We reject the null hypothesis so missingness of `followers` is **MAR** with respect to `track_genre`, occurring at different rates across genres.
+**Missingness of `tempo`:**
+* Both tests result in **p-values of `0.000`** (`Diff in Mean Popularity = 4.7738`, `TVD = 0.2018`), meaning `tempo` missingness depends strongly on both `track_genre` and `popularity`.
 
 <iframe
   src="assets/missing_followers_by_genre.html"
@@ -119,26 +119,26 @@ Across the dataset, four columns contain missing values: `tempo` (`964` missing)
 
 To directly test the first part of my research question - whether more danceable songs tend to be more popular - I conducted a permutation test comparing **`danceability`** and **`popularity`** across all `4,922` tracks.
 
-* **Null Hypothesis (*H*₀):** There is no linear relationship between a track's `danceability` and its `popularity` score in the population.
-* **Alternative Hypothesis (*H*₁):** More danceable tracks tend to have higher `popularity` scores.
-* **Test Statistic:** **Pearson correlation coefficient (r)** between `danceability` and `popularity`. Because both variables are numeric and my alternative hypothesis specifically asks whether popularity increases with danceability, a one-sided test using r directly captures the strength and direction of that trend.
-* **Significance Level:** **α = 0.05**
+**Null Hypothesis (*H*₀):** There is no linear relationship between a track's `danceability` and its `popularity` score in the population.
+**Alternative Hypothesis (*H*₁):** More danceable tracks tend to have higher `popularity` scores.
+**Test Statistic:** **Pearson correlation coefficient (r)** between `danceability` and `popularity`. Because both variables are numeric and my alternative hypothesis specifically asks whether popularity increases with danceability, a one-sided test using r directly captures the strength and direction of that trend.
+**Significance Level:** **α = 0.05**
 
 ### Results
-* **Observed Pearson Correlation (r):** `0.1989`
-* **p-value:** `0.000`
+**Observed Pearson Correlation (r):** `0.1989`
+**p-value:** `0.000`
 
 Because the p-value (`0.000`) is well below the significance level of α = 0.05, we **reject the null hypothesis**. The data provides strong statistical evidence that higher `danceability` is positively associated with higher `popularity` on Spotify.
 
 ## Framing a Prediction Problem
 
-* **Prediction Problem Type:** **Regression** 
-* **Response Variable (`popularity`):** I am predicting each track's Spotify **`popularity`** score (`0–100`). I chose `popularity` because it directly answers the second half of my research question - how well a song's audio and metadata features predict its popularity - while preserving Spotify's `0–100` scale rather than losing information by turning it into only two categories of "popular vs. unpopular".
+**Prediction Problem Type:** **Regression** 
+**Response Variable (`popularity`):** I am predicting each track's Spotify **`popularity`** score (`0–100`). I chose `popularity` because it directly answers the second half of my research question - how well a song's audio and metadata features predict its popularity - while preserving Spotify's `0–100` scale rather than losing information by turning it into only two categories of "popular vs. unpopular".
 
-* **Primary Metric — Root Mean Squared Error:** I evaluate all models using **RMSE** (alongside **R²** for interpretability). I chose this metric because `popularity` is measured in points from `0` to `100` and RMSE is expressed in those exact same popularity points, making errors easier to interpret.
-  * Compared to **Mean Absolute Error**, RMSE penalizes large prediction misses more heavily which is desirable here since predicting a viral hit as completely obscure is a much worse mistake than being off by a few points.
+**Primary Metric — Root Mean Squared Error:** I evaluate all models using **RMSE** (alongside **R²** for interpretability). I chose this metric because `popularity` is measured in points from `0` to `100` and RMSE is expressed in those exact same popularity points, making errors easier to interpret.
+* Compared to **Mean Absolute Error**, RMSE penalizes large prediction misses more heavily which is desirable here since predicting a viral hit as completely obscure is a much worse mistake than being off by a few points.
 
-To prevent data leakage, I simulate predicting a song's popularity **at the moment it is uploaded to Spotify, before it accumulates any streams**:
+To prevent data leakage, I simulate predicting a song's popularity at the moment it is uploaded to Spotify, before it accumulates any streams:
 * **Included Features (Known at Upload):** Intrinsic audio features computed immediately by Spotify's audio analyzer (`danceability`, `energy`, `loudness`, `valence`, `tempo`, `acousticness`, `instrumentalness`, `liveness`, `speechiness`, `key`, `mode`, `time_signature`, `duration_min`) and basic release metadata (`track_genre`, `explicit`, `release_year`).
 
 ## Baseline Model
@@ -153,16 +153,15 @@ The baseline model uses **5 features** total, broken down by variable type:
   * Encoded using **One-Hot Encoding** so the model treats genres as distinct categories without imposing an artificial numerical order.
 
 ### Baseline Performance
-* **Training RMSE:** `22.8530`
-* **Test RMSE:** `22.7193`
-* **Test R²:** `0.2327`
+**Training RMSE:** `22.8530`
+**Test RMSE:** `22.7193`
+**Test R²:** `0.2327`
 
-**Model Evaluation**
 This baseline model is a good starting point, but not a strong final predictor. Using just 5 basic features and a simple linear relationship leaves out key audio traits and nonlinear interactions between features and genres. As a result, a test RMSE of `22.7193` points on a `0–100` scale (R² = `0.2327`) only explains 23.3% of the variance in track popularity which shows it is not the strongest model that can be used for this dataset.
 
 ## Final Model
 
-To improve on my baseline model, I expanded the feature set to **11 features** and applied domain-motivated transformations that reflect how music is produced, released, and consumed on Spotify without leaking any post-release popularity metrics:
+To improve on my baseline model, I expanded the feature set to **11 features** and applied transformations that reflect how music is produced, released, and consumed on Spotify without leaking any post-release popularity metrics:
 
 * **Additional Audio Traits (`loudness`, `valence`, `tempo`, `acousticness`):** Commercial tracks are mastered louder (`loudness`), emotional tone (`valence`) and beat speed (`tempo`) drive playlist placement, and studio-produced tracks (`acousticness`) perform differently from traditional acoustic recordings.
 * **Release Timing (`release_year`):** Spotify's popularity score weights recent streams heavily. Newer releases benefit from algorithmic discovery playlists, whereas older catalog songs split between evergreen classics and low-stream archival tracks.
@@ -171,12 +170,12 @@ To improve on my baseline model, I expanded the feature set to **11 features** a
 * **Degree-2 Polynomial & Interaction Features on `danceability` and `energy`:** High `energy` with low `danceability` appeals to a completely different audience than high `energy` with high `danceability`. Generating quadratic and interaction terms explicitly captures these joint acoustic effects.
 
 ### Modeling Algorithm
-* **Algorithm Chosen:** **`HistGradientBoostingRegressor`** inside a `scikit-learn` `Pipeline` + `ColumnTransformer`. Gradient-boosted decision trees sequentially correct residual errors from earlier trees and naturally model nonlinear thresholds and interactions across genres, release years, and audio traits.
-* **Hyperparameter Selection Method:** I ran **5-fold Cross-Validation (`GridSearchCV`)** on the training set (`80%` of the data), optimizing **`neg_root_mean_squared_error`** across a 27-combination grid (`max_depth` in `[4, 6, 8]`, `learning_rate` in `[0.03, 0.07, 0.1]`, and `min_samples_leaf` in `[20, 50, 100]`) so all tuning stayed strictly isolated from the held-out test set.
-* **Best Hyperparameters Found:**
-  * `max_depth`: `8`
-  * `learning_rate`: `0.07`
-  * `min_samples_leaf`: `20`
+**Algorithm Chosen:** **`HistGradientBoostingRegressor`** inside a `scikit-learn` `Pipeline` + `ColumnTransformer`. Gradient-boosted decision trees sequentially correct residual errors from earlier trees and naturally model nonlinear thresholds and interactions across genres, release years, and audio traits.
+**Hyperparameter Selection Method:** I ran **5-fold Cross-Validation (`GridSearchCV`)** on the training set (`80%` of the data), optimizing **`neg_root_mean_squared_error`** across a 27-combination grid (`max_depth` in `[4, 6, 8]`, `learning_rate` in `[0.03, 0.07, 0.1]`, and `min_samples_leaf` in `[20, 50, 100]`) so all tuning stayed strictly isolated from the held-out test set.
+**Best Hyperparameters Found:**
+* `max_depth`: `8`
+* `learning_rate`: `0.07`
+* `min_samples_leaf`: `20`
 
 ### Final Model Performance
 
@@ -201,9 +200,9 @@ To check whether my final `HistGradientBoostingRegressor` model performs equally
 * **Significance Level:** **α = 0.05** (using `5,000` random permutations of the `explicit` group labels on the test set).
 
 ### Results 
-* **Group X (`explicit == True`) Test RMSE:** `22.2741` (*n* = `112`)
-* **Group Y (`explicit == False`) Test RMSE:** `20.0286` (*n* = `873`)
-* **Observed Test Statistic (`RMSE_explicit - RMSE_non-explicit`):** `2.2455`
-* **One-Sided *p*-value:** `0.0902`
+**Group X (`explicit == True`) Test RMSE:** `22.2741` (*n* = `112`)
+**Group Y (`explicit == False`) Test RMSE:** `20.0286` (*n* = `873`)
+**Observed Test Statistic (`RMSE_explicit - RMSE_non-explicit`):** `2.2455`
+**One-Sided *p*-value:** `0.0902`
 
 **Conclusion:** Because the p-value (`0.0902`) is greater than the significance level of α = 0.05, we **fail to reject the null hypothesis**. Although explicit tracks have a slightly higher sample RMSE (`22.2741` vs. `20.0286`), the observed difference of `2.2455` points is consistent with random variation given the smaller sample size of explicit songs (n = `112`), providing no statistically significant evidence that my final model treats explicit tracks unfairly.
